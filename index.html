@@ -1,0 +1,358 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modern CAPTCHA Solver App</title>
+    <style>
+        /* Modern Design Variables */
+        :root {
+            --primary-color: #007bff;
+            --primary-hover: #0056b3;
+            --secondary-color: #6c757d;
+            --success-color: #28a745;
+            --danger-color: #dc3545;
+            --background-light: #f8f9fa;
+            --text-dark: #343a40;
+            --border-light: #dee2e6;
+            --shadow-light: rgba(0, 0, 0, 0.1);
+            --font-family-sans: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            --border-radius: 8px;
+            --transition-speed: 0.3s;
+        }
+
+        /* Base Body Styling */
+        body {
+            font-family: var(--font-family-sans);
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+            background-color: var(--background-light);
+            color: var(--text-dark);
+            display: flex;
+            justify-content: center;
+            align-items: flex-start; /* Aligns content to the top of the viewport */
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        /* Main Container Styling */
+        .container {
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: var(--border-radius);
+            box-shadow: 0 4px 12px var(--shadow-light);
+            max-width: 700px;
+            width: 100%;
+            text-align: center;
+            margin-top: 20px; /* Give a bit of space from the top */
+        }
+
+        h1 {
+            color: var(--primary-color);
+            margin-bottom: 25px;
+            font-size: 2.2em;
+            font-weight: 600;
+        }
+
+        h2 {
+            color: var(--text-dark);
+            font-size: 1.5em;
+            margin-top: 30px;
+            margin-bottom: 15px;
+        }
+
+        /* Input Section Styling */
+        .input-section {
+            margin-bottom: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            align-items: stretch;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap; /* Allows items to wrap on smaller screens */
+            justify-content: center;
+            align-items: center;
+        }
+
+        label {
+            font-weight: bold;
+            display: block;
+            margin-bottom: 8px;
+            text-align: left;
+            width: 100%; /* Ensures label is above the input */
+            color: var(--text-dark);
+        }
+
+        input[type="url"] {
+            flex-grow: 1;
+            padding: 12px 15px;
+            border: 1px solid var(--border-light);
+            border-radius: 5px;
+            font-size: 1em;
+            outline: none;
+            transition: border-color var(--transition-speed) ease, box-shadow var(--transition-speed) ease;
+            min-width: 250px; /* Ensure input is usable on wider screens */
+        }
+
+        input[type="url"]:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.25);
+        }
+
+        button {
+            padding: 12px 25px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: bold;
+            transition: background-color var(--transition-speed) ease, transform 0.2s ease;
+            white-space: nowrap; /* Prevent button text from wrapping */
+        }
+
+        button:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-1px);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        /* Display Section Styling */
+        .display-section {
+            margin-top: 30px;
+            border-top: 1px solid var(--border-light);
+            padding-top: 30px;
+        }
+
+        .captcha-image-container {
+            min-height: 120px; /* Placeholder height */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: var(--background-light);
+            border-radius: 5px;
+            margin-bottom: 25px;
+            padding: 15px;
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.05);
+            overflow: hidden; /* Ensure image doesn't overflow */
+        }
+
+        #captchaImage {
+            max-width: 100%;
+            height: auto; /* Maintain aspect ratio */
+            max-height: 200px; /* Limit image height */
+            border-radius: 4px;
+            border: 1px solid var(--border-light);
+            display: none; /* Hidden until an image is loaded */
+            object-fit: contain; /* Ensures the whole image is visible within the container */
+            vertical-align: middle; /* Aligns image properly */
+        }
+
+        #imagePlaceholder {
+            color: var(--secondary-color);
+            font-style: italic;
+        }
+
+        .solved-text-container {
+            background-color: #e9ecef;
+            border: 1px solid var(--border-light);
+            padding: 15px 20px;
+            border-radius: 5px;
+            font-size: 1.2em;
+            font-weight: bold;
+            color: var(--text-dark);
+            min-height: 50px; /* Ensure consistent height */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            word-break: break-all; /* Allows text to break in the middle of words */
+            text-align: center;
+        }
+
+        #solvedTextDisplay {
+            color: var(--secondary-color);
+            font-style: italic;
+        }
+        #solvedTextDisplay.solved {
+            color: var(--success-color);
+            font-style: normal;
+        }
+        #solvedTextDisplay.error {
+            color: var(--danger-color);
+            font-style: normal;
+        }
+        #solvedTextDisplay.loading {
+            color: var(--primary-color);
+            font-style: italic;
+        }
+
+        .info-message {
+            margin-top: 20px;
+            font-size: 0.9em;
+            color: var(--secondary-color);
+            line-height: 1.4;
+        }
+
+        /* Responsive Adjustments */
+        @media (max-width: 600px) {
+            body {
+                padding: 15px;
+            }
+
+            .container {
+                padding: 20px;
+                margin-top: 10px;
+            }
+
+            h1 {
+                font-size: 1.8em;
+            }
+
+            h2 {
+                font-size: 1.3em;
+            }
+
+            .input-group {
+                flex-direction: column; /* Stack input and button vertically */
+                gap: 10px;
+            }
+            input[type="url"] {
+                width: 100%; /* Full width on small screens */
+                min-width: unset;
+            }
+            button {
+                width: 100%; /* Full width on small screens */
+            }
+
+            .captcha-image-container {
+                min-height: 100px;
+                padding: 10px;
+            }
+            #captchaImage {
+                max-height: 150px;
+            }
+            .solved-text-container {
+                font-size: 1em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Modern CAPTCHA Page</h1>
+        <div class="input-section">
+            <div class="input-group">
+                <label for="captchaUrlInput">Enter CAPTCHA Image URL:</label>
+                <input type="url" id="captchaUrlInput" placeholder="e.g., https://example.com/captcha.png" aria-label="CAPTCHA Image URL">
+                <button id="loadCaptchaButton">Load & Solve CAPTCHA</button>
+            </div>
+            <p class="info-message">
+                <strong>Note:</strong> This page simulates CAPTCHA solving. Actual CAPTCHA solving typically requires a server-side API or external service (e.g., a Python backend).
+            </p>
+        </div>
+
+        <div class="display-section">
+            <h2>Image Preview</h2>
+            <div class="captcha-image-container">
+                <img id="captchaImage" src="" alt="Loaded CAPTCHA Image">
+                <p id="imagePlaceholder">No image loaded yet.</p>
+            </div>
+
+            <h2>Solved Text</h2>
+            <div class="solved-text-container">
+                <span id="solvedTextDisplay">Awaiting CAPTCHA for solution...</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Get references to DOM elements
+        const captchaUrlInput = document.getElementById('captchaUrlInput');
+        const loadCaptchaButton = document.getElementById('loadCaptchaButton');
+        const captchaImage = document.getElementById('captchaImage');
+        const imagePlaceholder = document.getElementById('imagePlaceholder');
+        const solvedTextDisplay = document.getElementById('solvedTextDisplay');
+
+        // Function to update the solved text display
+        function updateSolvedText(text, type = '') {
+            solvedTextDisplay.textContent = text;
+            solvedTextDisplay.className = ''; // Reset classes
+            if (type) {
+                solvedTextDisplay.classList.add(type); // Add 'solved', 'error', or 'loading'
+            }
+        }
+
+        // Event listener for the button click
+        loadCaptchaButton.addEventListener('click', () => {
+            const imageUrl = captchaUrlInput.value.trim();
+
+            if (!imageUrl) {
+                updateSolvedText('Please enter a valid CAPTCHA image URL.', 'error');
+                captchaImage.style.display = 'none';
+                imagePlaceholder.style.display = 'block';
+                imagePlaceholder.textContent = 'No image loaded yet.';
+                return;
+            }
+
+            // Reset display for new attempt
+            updateSolvedText('Solving CAPTCHA...', 'loading');
+            imagePlaceholder.style.display = 'none';
+            captchaImage.style.display = 'block';
+            captchaImage.src = ''; // Clear previous src to trigger new load event
+            captchaImage.alt = 'Loading CAPTCHA Image...'; // Update alt text while loading
+
+            // Assign new image URL
+            captchaImage.src = imageUrl;
+
+            // Handle successful image load
+            captchaImage.onload = () => {
+                captchaImage.alt = 'CAPTCHA Image'; // Reset alt text
+                // Simulate API call for solving CAPTCHA
+                setTimeout(() => {
+                    const simulatedSolvedText = generateRandomCaptchaText(6); // Simulate a 6-character captcha
+                    updateSolvedText(simulatedSolvedText, 'solved');
+                }, 1500); // Simulate network delay for API call
+            };
+
+            // Handle image loading errors
+            captchaImage.onerror = () => {
+                updateSolvedText(
+                    'Failed to load image. Please check the URL or ensure it\'s publicly accessible (CORS issues might prevent display).',
+                    'error'
+                );
+                captchaImage.style.display = 'none';
+                imagePlaceholder.style.display = 'block';
+                imagePlaceholder.textContent = 'Failed to load image.';
+            };
+        });
+
+        // Helper function to generate random alphanumeric text for simulation
+        function generateRandomCaptchaText(length) {
+            const characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+            let result = '';
+            const charactersLength = characters.length;
+            for (let i = 0; i < length; i++) {
+                result += characters.charAt(Math.floor(Math.random() * charactersLength));
+            }
+            return result;
+        }
+
+        // Optional: Pre-fill input with an example URL for easy testing
+        // This is a placeholder image from picsum.photos. Real CAPTCHA images are often
+        // dynamically generated and might have strict security headers (CORS) which
+        // could prevent direct loading in a browser from a different origin.
+        captchaUrlInput.value = 'https://picsum.photos/id/237/250/70';
+    </script>
+</body>
+</html>
+```
